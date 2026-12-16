@@ -15,6 +15,8 @@ npm run dev        # http://localhost:3000
   motion, plus PNG still and one-loop WebM export.
 - **Embed** (`/?embed`): no panel; the cursor drives the sun. This is the mode to
   drop into a page.
+- **Chess only** (`/chess/`, or `/chess/?embed`): just the chess scene, held in
+  place, with no paper plane and no scroll story.
 
 ## Updating the scene from Blender
 

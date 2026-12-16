@@ -45,7 +45,10 @@ function download(url: string, name: string) {
   a.click();
 }
 
-export default function Studio() {
+// `only="chess"` is the single-scene page (/chess): no scroll track, no paper
+// plane, the finished chess scene held in place.
+export default function Studio({ only }: { only?: "chess" } = {}) {
+  const chessOnly = only === "chess";
   const [embed, setEmbed] = useState(false);
   useEffect(() => {
     setEmbed(new URLSearchParams(window.location.search).has("embed"));
@@ -118,8 +121,8 @@ export default function Studio() {
     preview: { value: "follow scroll", options: ["follow scroll", "chess", "paper plane", "after the push"], label: "show scene" },
   });
   useEffect(() => {
-    scrollState.override = story.preview === "chess" ? 0.38 : story.preview === "paper plane" ? 0.69 : story.preview === "after the push" ? 1 : -1;
-  }, [story.preview]);
+    scrollState.override = chessOnly || story.preview === "chess" ? 0.38 : story.preview === "paper plane" ? 0.69 : story.preview === "after the push" ? 1 : -1;
+  }, [story.preview, chessOnly]);
 
   const planePal = useControls("Paper plane · palette", {
     sky: PLANE_PALETTE.sky,
@@ -229,7 +232,7 @@ export default function Studio() {
   return (
     <>
     {/* Scroll track: the page is tall so scrolling drives the drop; the scene stays pinned. */}
-    <div style={{ height: "800vh" }} />
+    {!chessOnly && <div style={{ height: "800vh" }} />}
     <div style={{ position: "fixed", inset: 0, background: (pal as Record<PaletteKey, string>).sky }}>
       <Leva hidden={embed} collapsed={false} titleBar={{ title: "Explorer · studio" }} />
       <Canvas
@@ -241,7 +244,7 @@ export default function Studio() {
         <GlGrabber onGl={(gl) => (glRef.current = gl)} />
         <Suspense fallback={null}>
           <ChessScene settings={settings} />
-          <PlaneScene settings={planeSettings} />
+          {!chessOnly && <PlaneScene settings={planeSettings} />}
         </Suspense>
         <Paint s={{ radius: paint.radius, lens: paint.lens, paper: paint.paper, vignette: paint.vignette }} />
       </Canvas>
